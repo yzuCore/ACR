@@ -34,7 +34,7 @@
 
 ## Where problems are found
 
-A service that isn't running, a heartbeat over a minute old, or a bot that says it isn't connected counts as **down**. Slow or worrying readings count as **degraded**. The limits are in `LIMITS` in `engine.py`, and an owner can change them in Settings.
+A service that isn't running, a heartbeat more than 30 seconds old, or a bot that says it isn't connected counts as **down**. Slow or worrying readings count as **degraded**. The limits are in `LIMITS` in `engine.py`, and an owner can change them in Settings.
 
 A cause is named only when the parts agree. If the database is slow while the server's disk is stalling, the server is blamed. If both bots lose Discord together, it's probably Discord or the network.
 
