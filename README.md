@@ -1,5 +1,7 @@
 # Actualic Resilience
 
+![Actualic Resilience](assets/resilience-banner.png)
+
 Watches Actualic, works out what went wrong, keeps the evidence and helps you put it right.
 
 It's a separate program with its own database. If Resilience stops, the bots don't notice. If a bot stops, Resilience is still there to tell you why.
