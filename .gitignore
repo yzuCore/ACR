@@ -1,0 +1,13 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+
+# Private data: the database, saved black boxes and backups
+/data/
+*.db
+*.db-*
+.env
+.env.*
+*.key
+*.log
