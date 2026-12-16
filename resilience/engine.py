@@ -19,6 +19,8 @@ LIMITS = {
     "disk_low": 0.10,
     "disk_critical": 0.03,
     "memory_low": 0.10,
+    "disk_wait": 25,            # per cent of the last minute spent stuck on the disk
+    "sync_seconds": 600,        # time to sync slash commands after a start
     "open_after": 2,            # bad readings in a row before an incident opens
     "close_after": 2,           # good readings in a row before it closes
 }
@@ -101,6 +103,12 @@ def bot_health(bot, limits=LIMITS):
         reading = bot.get(value)
         if reading is not None and reading > limits[unit]:
             health.add(key, DEGRADED, words.format(reading), advice)
+    if bot.get("jobs_down"):
+        names = ", ".join(bot["jobs_down"])
+        health.add("jobs", DEGRADED, f"Stopped in the background: {names}",
+                   "The bot starts it again by itself. If it keeps stopping, the log names the kind of error.")
+    if bot.get("slash_synced") is False and (running or 0) > limits["sync_seconds"]:
+        health.add("slash", DEGRADED, "Slash commands haven't reached Discord", "The bot keeps trying. Commands with a prefix still work.")
     if (bot.get("errors") or 0) >= limits["errors"]:
         health.add("errors", DEGRADED, f"{bot['errors']} errors in ten minutes", "Read the log lines in this incident's black box.")
     return health
@@ -120,6 +128,9 @@ def host_health(reading, limits=LIMITS):
             health.add("disk", DOWN, f"The disk is full ({size(free)} left)", "Free some space now. Databases can't save without it.")
         elif free / total < limits["disk_low"]:
             health.add("disk", DEGRADED, f"The disk is nearly full ({size(free)} left)", "Remove old backups or release folders.")
+    if (host.get("disk_wait") or 0) >= limits["disk_wait"]:
+        health.add("disk wait", DEGRADED, f"The disk is stalling ({host['disk_wait']:.0f}% of the last minute)",
+                   "Usually the host's storage, and it passes. If it keeps happening, send your host these times.")
     total, free = host.get("memory_total"), host.get("memory_free")
     if total and free is not None and free / total < limits["memory_low"]:
         health.add("memory", DEGRADED, f"Memory is nearly used up ({size(free)} left)", "Restart whatever has grown the most.")

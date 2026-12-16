@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en-GB" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Actualic Resilience</title>
+<link rel="icon" href="/icon.png">
+<link rel="stylesheet" href="/panel.css">
+<script src="/eye.js" defer></script>
+<script src="/panel.js" defer></script>
+</head>
+<body>
+<noscript><p class="plain">The panel needs JavaScript. It only runs files from this computer.</p></noscript>
+
+<div id="boot" class="boot" hidden>
+  <canvas id="boot-eye" aria-hidden="true"></canvas>
+  <ol id="boot-log" aria-live="polite"></ol>
+  <button id="skip" type="button" class="quiet">Skip</button>
+</div>
+
+<main id="door" class="door" hidden>
+  <canvas id="door-eye" aria-hidden="true"></canvas>
+  <section class="card" aria-labelledby="door-title">
+    <img src="/icon.png" alt="" width="76" height="76">
+    <h1 id="door-title">Sign in</h1>
+    <p id="door-words" class="dim"></p>
+    <form id="door-form" novalidate></form>
+    <p id="door-error" class="error" role="alert"></p>
+    <div id="door-links" class="links"></div>
+  </section>
+</main>
+
+<div id="room" class="room" hidden>
+  <header>
+    <img src="/icon.png" alt="" width="40" height="40">
+    <p class="brand">ACTUALIC <span>RESILIENCE</span></p>
+    <nav id="nav" aria-label="Parts"></nav>
+    <label class="pick">Theme
+      <select id="theme">
+        <option value="dark">Dark</option><option value="light">Light</option>
+        <option value="black">Deep Black</option><option value="purple">Deep Purple</option>
+      </select>
+    </label>
+    <p id="me" class="dim"></p>
+    <button id="leave" type="button" class="quiet">Sign out</button>
+  </header>
+  <main id="view" tabindex="-1"></main>
+</div>
+</body>
+</html>

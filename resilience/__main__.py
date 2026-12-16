@@ -31,8 +31,8 @@ def actualic_folder(named=None):
 
 def choose(arguments):
     """(source, tools, root) for this computer: a simulation, this computer's bots, or the server over SSH."""
-    if arguments.simulate is not None:
-        return sources.SimulatedSource(drill=arguments.simulate or None), None, None
+    if arguments.simulate:
+        return sources.SimulatedSource(drill=arguments.fault), None, None
     saved, root = config(), actualic_folder(arguments.folder)
     if saved.get("bots") and not arguments.folder:
         bots = {name: {"folder": bot["folder"], "unit": bot.get("unit")} for name, bot in saved["bots"].items()}
@@ -59,7 +59,8 @@ def main(argv=None):
     parser.add_argument("--version", action="version", version=f"Actualic Resilience {__version__}")
     parser.add_argument("--folder", help="the Actualic folder to use")
     parser.add_argument("--local", action="store_true", help="watch the bot on this computer, not the server")
-    parser.add_argument("--simulate", nargs="?", const="", metavar="DRILL", help="use a pretend server, with an optional fault")
+    parser.add_argument("--simulate", action="store_true", help="use a pretend server")
+    parser.add_argument("--fault", choices=sources.SimulatedSource.DRILLS, help="use a pretend server with this fault")
     parser.add_argument("--calm", action="store_true", help="no shaking, flashing or flying")
     parser.add_argument("--no-film", action="store_true", help="skip the boot sequence")
     commands = parser.add_subparsers(dest="command")
@@ -73,6 +74,7 @@ def main(argv=None):
     web.add_argument("--port", type=int)
     commands.add_parser("calibrate", help="show how the boot sequence looks in this terminal").add_argument("seconds", type=float, nargs="?", default=5.4)
     arguments = parser.parse_args(argv)
+    arguments.simulate = arguments.simulate or bool(arguments.fault)
     for stream in (sys.stdout, sys.stderr):
         if hasattr(stream, "reconfigure"):
             stream.reconfigure(encoding="utf-8", errors="replace")
@@ -109,7 +111,7 @@ def main(argv=None):
 
         remote = RemoteWatcher(source.options)
     store = None
-    if arguments.simulate is not None:
+    if arguments.simulate:
         store = Store(data_folder() / "simulation" / "resilience.db")
     app = ResilienceApp(source, store, root=root, tools=tools, remote=remote, calm=arguments.calm, film=False if arguments.no_film else None)
     app.run()

@@ -45,6 +45,14 @@ def unit(name):
     return answer
 
 
+def job_names(status):
+    """Background jobs the bot says have stopped: {name in the code: kind of error}."""
+    down = status["jobs"].get("down") if isinstance(status.get("jobs"), dict) else None
+    if not isinstance(down, dict):
+        return []
+    return [name for name in down if isinstance(name, str) and re.fullmatch(r"[a-z_][a-z0-9_.]{0,79}", name)][:10]
+
+
 def running(pid, created=None):
     """Whether a process is there. None when this computer won't say."""
     if type(pid) is not int or pid <= 0:
@@ -130,6 +138,7 @@ def bot(folder, service=None):
         reading.update(
             heartbeat_age=round(max(0.0, now - updated), 1) if updated else None,
             started=created, ready=status.get("ready") is True, maintenance=status.get("maintenance") is True,
+            jobs_down=job_names(status), slash_synced=status.get("slash_synced") is not False,
             servers=number(status.get("servers")), latency=number(status.get("latency")),
             memory=number(memory.get("now")), memory_peak=number(memory.get("peak")),
             loop_ms=timing("loop_delay"), db_ms=timing("sqlite"),
@@ -160,7 +169,12 @@ def computer(folder="/"):
             facts = {key: int(rest.split()[0]) * 1024 for key, rest in (line.split(":", 1) for line in stream)}
         answer.update(memory_total=facts["MemTotal"], memory_free=facts["MemAvailable"])
         answer["load"] = os.getloadavg()[0]
-    except (OSError, KeyError, ValueError, IndexError, AttributeError):
+        # How much of the last minute everything was stuck waiting for the disk, as a percentage.
+        with open("/proc/pressure/io", encoding="ascii") as stream:
+            answer["disk_wait"] = float(re.search(r"full .*?avg60=([\d.]+)", stream.read())[1])
+    except (OSError, KeyError, ValueError, IndexError, AttributeError, TypeError):
+        if "memory_total" in answer:
+            return answer
         try:
             import psutil
 

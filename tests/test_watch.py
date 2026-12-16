@@ -35,6 +35,12 @@ class ProbeTests(StoreCase):
         for private in ("Private server", "owner-id", "bot-id-here", "secret plan"):
             self.assertNotIn(private, said)
 
+    def test_stopped_jobs_are_passed_on_only_by_their_name_in_the_code(self):
+        folder = self.bot({"pid": 1, "slash_synced": False, "jobs": {"down": {"community.birthdays.daily": "ValueError", "A secret: x": "Y"}}})
+        found = probe.bot(folder)
+        self.assertEqual((found["jobs_down"], found["slash_synced"]), (["community.birthdays.daily"], False))
+        self.assertEqual(probe.bot(self.bot({"pid": 1}))["jobs_down"], [])
+
     def test_errors_are_counted_from_the_last_ten_minutes(self):
         def line(ago, level):
             return time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(time.time() - ago)) + f",000 {level} Something\n"

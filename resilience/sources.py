@@ -124,6 +124,8 @@ class SimulatedSource:
         "slow": "Production's database and event loop slow down",
         "leak": "Production's memory climbs until it runs out",
         "disk": "The server's disk fills up",
+        "stall": "The server's disk stops answering for a while",
+        "job": "One of production's background jobs stops",
         "music": "The music node stops answering",
         "unreachable": "The server can't be reached",
     }
@@ -174,6 +176,11 @@ class SimulatedSource:
             host["memory_free"] = max(60e6, 2.4e9 - broken * 9e6)
         elif self.drill == "disk":
             host["disk_free"] = max(2e8, 34e9 - broken * 3e8)
+        elif self.drill == "stall":
+            host["disk_wait"] = 61.0
+            bot.update(db_ms=9100.0, db_recent_ms=9100.0, db_slowest_ms=36500.0)
+        elif self.drill == "job":
+            bot["jobs_down"] = ["community.birthdays.daily"]
         elif self.drill == "music":
             music.update(service="failed", answers=False)
         return {**snapshot(bots=bots, host=host, music=music), "at": now, "simulated": True}

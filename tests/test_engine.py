@@ -23,6 +23,9 @@ class HealthTests(unittest.TestCase):
         self.assertEqual(self.state(loop_ms=400), ("degraded", ["loop"]))
         self.assertEqual(self.state(db_recent_ms=400), ("degraded", ["database"]))
         self.assertEqual(self.state(errors=5), ("degraded", ["errors"]))
+        self.assertEqual(self.state(jobs_down=["community.birthdays.daily"]), ("degraded", ["jobs"]))
+        self.assertEqual(self.state(slash_synced=False), ("degraded", ["slash"]))
+        self.assertEqual(self.state(slash_synced=False, running_for=300), ("ok", []))
 
     def test_a_starting_bot_is_given_time(self):
         self.assertEqual(self.state(running_for=20, ready=False, heartbeat_age=None), ("ok", []))
@@ -43,6 +46,10 @@ class HealthTests(unittest.TestCase):
         self.assertEqual(engine.host_health(reading(host={"disk_free": 3e9})).state, "degraded")
         self.assertEqual(engine.host_health(reading(host={"disk_free": 5e8})).state, "down")
         self.assertEqual(engine.host_health(reading(host={"memory_free": 1e8})).state, "degraded")
+
+    def test_a_stalled_disk_is_named_as_the_cause_of_a_slow_database(self):
+        health = engine.assess(reading(host={"disk_wait": 61.0}, production=bot(db_recent_ms=9000)))
+        self.assertIn("disk is stalling", engine.cause("production", health))
 
     def test_bots_cut_off_together_share_a_cause(self):
         both = engine.assess(reading(production=bot(ready=False), beta=bot(ready=False)))
