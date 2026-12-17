@@ -86,3 +86,7 @@ py -3.14 -B -m unittest discover -s tests -t .
 ```
 
 [How it works](docs/ARCHITECTURE.md) explains the design and its limits.
+
+## Licence
+
+Resilience is free to use and change, as long as you credit Actualic, give your copy its own name and don't sell it. See [LICENSE.md](LICENSE.md) for the full terms.
