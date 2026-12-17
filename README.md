@@ -6,6 +6,12 @@ Watches Actualic, works out what went wrong, keeps the evidence and helps you pu
 
 It's a separate program with its own database. If Resilience stops, the bots don't notice. If a bot stops, Resilience is still there to tell you why.
 
+![Resilience starting up: the logo is forged from steel, breaks apart and becomes the machine eye](assets/resilience-boot.gif)
+
+The checks in the startup film are real ones, and any key skips it. This is what it opens on, here with a pretend server:
+
+![Resilience's overview, with the machine eye and the health of the server, bots and music node](assets/resilience-overview.png)
+
 ## Start it
 
 You need Python 3.14 (3.12 or newer works).
