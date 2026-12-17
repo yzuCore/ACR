@@ -14,11 +14,11 @@ The checks in the startup film are real ones, and any key skips it. This is what
 
 ## Start it
 
-You need Python 3.14 (3.12 or newer works). Put it beside your [Actualic](https://github.com/yzuCore/Actualic-Bot) folder, so it can find the bot.
+You need Python 3.14 (3.12 or newer works). Put it beside your [Actualic](https://github.com/yzuCore/Actualic) folder, so it can find the bot.
 
 ```powershell
-git clone https://github.com/yzuCore/ACR.git
-cd ACR
+git clone https://github.com/yzuCore/Actualic-Resilience.git
+cd Actualic-Resilience
 py -3.14 -m pip install -r requirements.txt
 ```
 
